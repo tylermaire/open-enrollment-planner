@@ -1,0 +1,13 @@
+month,avg_daily_calls,within5_pct,hangup_pct,used_for
+2025-10,1339,66.9,11.9,checking
+2025-11,2459,51.5,19.4,tuning
+2025-12,2878,45.0,21.3,tuning
+2026-01,2233,54.6,13.4,tuning
+2026-02,1391,60.3,10.3,checking
+2026-03,1206,64.1,8.7,checking
+2026-04,1058,78.0,5.0,checking
+2026-05,993,75.0,5.3,checking
+2026-06,767,94.7,1.36,checking
+2026-07,886,80.9,5.7,checking
+2026-08,654,98.1,0.9,checking
+2026-09,858,100.0,0.2,checking

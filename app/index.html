@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Enrollment Planner</title>
+<meta name="description" content="Try a staffing or phone system change on a simulated contact center before making it. Built in Python by Tyler Maire.">
+<meta name="theme-color" content="#0E1430">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the planner</a>
+<header class="top">
+  <a class="brand" href="#plan">Open Enrollment Planner</a>
+  <nav aria-label="Pages">
+    <a href="#plan" data-view="plan">Plan</a>
+    <a href="#compare" data-view="compare">Compare <span id="saved-count" hidden></span></a>
+    <a href="#recommendation" data-view="recommendation">Recommendation</a>
+    <a href="#guide" data-view="guide">User guide</a>
+    <a href="#check" data-view="check">How it was checked</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="view" id="view-plan" aria-labelledby="headline">
+  <div class="opening">
+    <div class="say">
+      <h1 id="headline">What would it take to answer the phone in deadline week?</h1>
+      <p id="subhead"></p>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <div class="season">
+      <p class="season-title" id="season-title">Pick a week to plan. Bars show calls, and the number under each is how many of every 100 callers hung up.</p>
+      <div class="weeks" id="weeks" role="radiogroup" aria-labelledby="season-title"></div>
+    </div>
+  </div>
+
+  <div class="work">
+    <form class="levers" id="levers" aria-label="Your plan" autocomplete="off">
+      <div class="levers-head">
+        <h2>Your plan</h2>
+        <button type="button" class="quiet" id="reset">Reset</button>
+      </div>
+      <label class="pick">Start from
+        <select id="preset"></select>
+      </label>
+      <div id="main-levers"></div>
+      <label class="switch"><input type="checkbox" id="lever-callback"><span>Offer callers a callback</span></label>
+      <details id="more">
+        <summary>More settings</summary>
+        <div id="more-levers"></div>
+      </details>
+      <p class="mini" id="mini" aria-hidden="true"></p>
+    </form>
+
+    <div class="results">
+      <div class="outcome">
+        <div class="hundred">
+          <h2>What happens to 100 callers</h2>
+          <div class="dots-row"><span id="dots-now-label">This plan</span><div class="dots" id="dots-now" role="img"></div></div>
+          <div class="dots-row last"><span>Last season</span><div class="dots small" id="dots-last" role="img"></div></div>
+        </div>
+        <table class="legend" id="legend">
+          <thead><tr><th scope="col"><span class="sr">Outcome</span></th><th scope="col">This plan</th><th scope="col">Last season</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <table class="figures" id="figures">
+          <thead><tr><th scope="col"><span class="sr">Measure</span></th><th scope="col">This plan</th><th scope="col">Last season</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="day" aria-labelledby="day-title">
+        <div class="day-head">
+          <h2 id="day-title">Watch the day</h2>
+          <div class="chips" id="day-chips" role="group" aria-label="Day"></div>
+          <button type="button" class="play" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M3 1.5v13l11-6.5z"/></svg><span id="play-text">Play the day</span></button>
+        </div>
+        <canvas id="map" role="img" aria-label=""></canvas>
+        <input type="range" id="clock" min="0" max="100" value="0" step="1" aria-label="Time of day">
+        <p class="day-note" id="day-note"></p>
+      </div>
+
+      <div class="ask">
+        <div class="finder">
+          <h2>How many people would it take?</h2>
+          <p>To answer <select id="target" aria-label="Share of calls answered within 5 minutes"></select> of calls within 5 minutes, with your other settings as they are.</p>
+          <div class="row"><button type="button" class="main" id="find">Work it out</button><button type="button" class="second" id="use-found" hidden></button></div>
+          <p class="answer" id="found" aria-live="polite"></p>
+        </div>
+        <div class="save">
+          <h2>Keep this plan</h2>
+          <p>Save up to four plans, then compare them side by side.</p>
+          <div class="row"><input type="text" id="plan-name" maxlength="40" aria-label="Name for this plan"><button type="button" class="main" id="save">Save plan</button></div>
+          <p class="answer" id="saved-note" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <details class="numbers">
+        <summary>Numbers by day</summary>
+        <div class="scroll"><table id="by-day"></table></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-compare" hidden aria-labelledby="compare-title">
+  <h1 id="compare-title">Compare plans</h1>
+  <p class="lead" id="compare-lead"></p>
+  <div class="scroll" id="compare-table"></div>
+</section>
+
+<section class="view" id="view-recommendation" hidden aria-labelledby="rec-title">
+  <div class="sheet-tools">
+    <h1 id="rec-title">Recommendation</h1>
+    <p class="lead">This page writes itself from your plan. Click any text to edit it before you print or download.</p>
+    <div class="row">
+      <button type="button" class="main" id="print">Print or save as PDF</button>
+      <button type="button" class="second" id="word">Download for Word</button>
+      <button type="button" class="second" id="copy">Copy text</button>
+    </div>
+    <p class="answer" id="rec-note" aria-live="polite"></p>
+  </div>
+  <article class="sheet" id="sheet" contenteditable="true" spellcheck="true" aria-label="Recommendation, editable"></article>
+</section>
+
+<section class="view" id="view-guide" hidden aria-labelledby="guide-title"><div class="sheet guide" id="guide"></div></section>
+
+<section class="view" id="view-check" hidden aria-labelledby="check-title"><div id="check"></div></section>
+
+</main>
+
+<footer class="foot">
+  <p>Built in Python by <a href="https://www.tyleramaire.com">Tyler Maire</a>. Python runs inside your browser, so nothing you enter leaves this computer. <a href="https://github.com/tylermaire/open-enrollment-planner">See the code on GitHub</a>.</p>
+  <p>Every call here is simulated. Volumes and waits are modeled on the published reports of a state health insurance marketplace. This is not a product of that marketplace.</p>
+</footer>
+<noscript><p class="noscript">This planner needs JavaScript turned on.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
